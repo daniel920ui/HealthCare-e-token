@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin Dashboard | HealthCare E-Token System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="/css/styles.css" rel="stylesheet" />
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+      <i class="fa-solid fa-user-gear text-warning fs-3"></i>
+      <span class="brand-font">Admin Command Portal</span>
+    </a>
+    <div class="d-flex align-items-center gap-3">
+      <span class="text-white-50 small" id="adminGreeting"><i class="fa-solid fa-user-shield text-warning me-1"></i> Admin</span>
+      <a class="btn btn-outline-light btn-sm" href="/logout"><i class="fa-solid fa-power-off me-1"></i> Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-4">
+  <!-- Analytics Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+        <span class="text-muted small">Departments</span>
+        <h3 class="fw-bold text-primary mb-0 mt-1" id="statDepts">0</h3>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+        <span class="text-muted small">Active Doctors</span>
+        <h3 class="fw-bold text-success mb-0 mt-1" id="statDocs">0</h3>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+        <span class="text-muted small">Registered Patients</span>
+        <h3 class="fw-bold text-info mb-0 mt-1" id="statPatients">0</h3>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
+        <span class="text-muted small">Tokens Booked Today</span>
+        <h3 class="fw-bold text-warning mb-0 mt-1" id="statTokens">0</h3>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs Navigation -->
+  <div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header bg-white border-bottom-0 pt-3 px-4">
+      <ul class="nav nav-tabs card-header-tabs fw-semibold" id="adminTab" role="tablist">
+        <li class="nav-item">
+          <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#deptsTab" type="button"><i class="fa-solid fa-building-user me-1 text-primary"></i> Departments</button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" data-bs-toggle="tab" data-bs-target="#doctorsTab" type="button"><i class="fa-solid fa-user-doctor me-1 text-success"></i> Doctors</button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" data-bs-toggle="tab" data-bs-target="#tokensTab" type="button"><i class="fa-solid fa-ticket me-1 text-warning"></i> Tokens Today</button>
+        </li>
+        <li class="nav-item">
+          <button class="nav-link" data-bs-toggle="tab" data-bs-target="#usersTab" type="button"><i class="fa-solid fa-users me-1 text-info"></i> User Accounts</button>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card-body p-4 tab-content">
+      <!-- Departments Tab -->
+      <div class="tab-pane fade show active" id="deptsTab">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold brand-font mb-0">Hospital Departments</h5>
+          <button class="btn btn-sm btn-primary" onclick="showAddDeptModal()"><i class="fa-solid fa-plus me-1"></i> Add Department</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light small">
+              <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Icon</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="deptTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Doctors Tab -->
+      <div class="tab-pane fade" id="doctorsTab">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold brand-font mb-0">Doctor Roster</h5>
+          <button class="btn btn-sm btn-success" onclick="showAddDoctorModal()"><i class="fa-solid fa-plus me-1"></i> Add Doctor Profile</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light small">
+              <tr>
+                <th>Doctor Name</th>
+                <th>Email</th>
+                <th>Department</th>
+                <th>Specialization</th>
+                <th>Room #</th>
+                <th>Fee</th>
+                <th>Max Tokens</th>
+              </tr>
+            </thead>
+            <tbody id="doctorTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tokens Tab -->
+      <div class="tab-pane fade" id="tokensTab">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold brand-font mb-0">Master Tokens Audit Log</h5>
+          <button class="btn btn-sm btn-outline-secondary" onclick="loadTokens()"><i class="fa-solid fa-arrows-rotate"></i> Refresh</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light small">
+              <tr>
+                <th>Token #</th>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Department</th>
+                <th>Room #</th>
+                <th>Status</th>
+                <th>Created At</th>
+              </tr>
+            </thead>
+            <tbody id="tokensTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Users Tab -->
+      <div class="tab-pane fade" id="usersTab">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold brand-font mb-0">All System Users</h5>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light small">
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Add Department -->
+<div class="modal fade" id="deptModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title fw-bold">Add New Department</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <form id="deptForm" onsubmit="saveDepartment(event)">
+          <div class="mb-3"><label class="form-label small">Name</label><input class="form-control" id="mDeptName" required /></div>
+          <div class="mb-3"><label class="form-label small">Code (e.g. CARD)</label><input class="form-control" id="mDeptCode" required maxlength="10" /></div>
+          <div class="mb-3"><label class="form-label small">Description</label><textarea class="form-control" id="mDeptDesc" rows="2"></textarea></div>
+          <div class="mb-3"><label class="form-label small">Icon Class (FontAwesome)</label><input class="form-control" id="mDeptIcon" value="fa-user-md" /></div>
+          <button type="submit" class="btn btn-primary w-100">Save Department</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Add Doctor -->
+<div class="modal fade" id="docModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h5 class="modal-title fw-bold">Add Doctor Profile</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <form id="docForm" onsubmit="saveDoctor(event)">
+          <div class="mb-3"><label class="form-label small">Doctor Full Name</label><input class="form-control" id="mDocName" required /></div>
+          <div class="mb-3"><label class="form-label small">Doctor Email</label><input class="form-control" type="email" id="mDocEmail" required /></div>
+          <div class="mb-3"><label class="form-label small">Department</label><select class="form-select" id="mDocDept" required></select></div>
+          <div class="mb-3"><label class="form-label small">Specialization</label><input class="form-control" id="mDocSpec" required /></div>
+          <div class="mb-3"><label class="form-label small">Room Number</label><input class="form-control" id="mDocRoom" required /></div>
+          <div class="row g-2 mb-3">
+            <div class="col-6"><label class="form-label small">Fee ($)</label><input class="form-control" type="number" id="mDocFee" value="50" required /></div>
+            <div class="col-6"><label class="form-label small">Max Daily Tokens</label><input class="form-control" type="number" id="mDocMax" value="30" required /></div>
+          </div>
+          <button type="submit" class="btn btn-success w-100">Save Doctor Profile</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  let deptModal, docModal;
+
+  async function checkAdmin() {
+    try {
+      const res = await fetch('/api/admin/me');
+      if (!res.ok) { window.location.href = '/login'; return; }
+      const user = await res.json();
+      document.getElementById('adminGreeting').innerHTML = `<i class="fa-solid fa-user-shield me-1 text-warning"></i> ${user.fullName}`;
+    } catch (e) { window.location.href = '/login'; }
+  }
+
+  async function loadStats() {
+    try {
+      const res = await fetch('/api/admin/stats');
+      const data = await res.json();
+      document.getElementById('statDepts').textContent = data.totalDepartments;
+      document.getElementById('statDocs').textContent = data.totalDoctors;
+      document.getElementById('statPatients').textContent = data.totalPatients;
+      document.getElementById('statTokens').textContent = data.totalTokensToday;
+    } catch (e) { console.error(e); }
+  }
+
+  async function loadDepartments() {
+    const res = await fetch('/api/admin/departments');
+    const depts = await res.json();
+    document.getElementById('deptTableBody').innerHTML = depts.map(d => `
+      <tr>
+        <td><b class="text-primary">${d.code}</b></td>
+        <td>${d.name}</td>
+        <td>${d.description || '-'}</td>
+        <td><i class="fa-solid ${d.iconClass}"></i></td>
+        <td><span class="badge ${d.active ? 'bg-success' : 'bg-secondary'}">${d.active ? 'Active' : 'Inactive'}</span></td>
+      </tr>
+    `).join('');
+
+    // populate doctor modal dropdown
+    document.getElementById('mDocDept').innerHTML = depts.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+  }
+
+  async function loadDoctors() {
+    const res = await fetch('/api/admin/doctors');
+    const docs = await res.json();
+    document.getElementById('doctorTableBody').innerHTML = docs.map(d => `
+      <tr>
+        <td><b>${d.doctorName}</b></td>
+        <td>${d.email}</td>
+        <td>${d.departmentName}</td>
+        <td>${d.specialization}</td>
+        <td><span class="badge bg-dark">Room ${d.roomNumber}</span></td>
+        <td>$${d.consultationFee}</td>
+        <td>${d.maxDailyTokens}</td>
+      </tr>
+    `).join('');
+  }
+
+  async function loadTokens() {
+    const res = await fetch('/api/admin/tokens');
+    const tokens = await res.json();
+    document.getElementById('tokensTableBody').innerHTML = tokens.map(t => `
+      <tr>
+        <td><b class="text-primary">${t.tokenNumber}</b></td>
+        <td>${t.patientName}</td>
+        <td>${t.doctorName}</td>
+        <td>${t.departmentName}</td>
+        <td>Room ${t.roomNumber}</td>
+        <td><span class="badge badge-${t.status}">${t.status}</span></td>
+        <td>${t.createdAt ? t.createdAt.replace('T', ' ').substring(0, 16) : '-'}</td>
+      </tr>
+    `).join('');
+  }
+
+  async function loadUsers() {
+    const res = await fetch('/api/admin/users');
+    const users = await res.json();
+    document.getElementById('usersTableBody').innerHTML = users.map(u => `
+      <tr>
+        <td><b>${u.fullName}</b></td>
+        <td>${u.email}</td>
+        <td><span class="badge ${u.role === 'ADMIN' ? 'bg-warning text-dark' : u.role === 'DOCTOR' ? 'bg-success' : 'bg-info'}">${u.role}</span></td>
+      </tr>
+    `).join('');
+  }
+
+  function showAddDeptModal() {
+    deptModal = new bootstrap.Modal(document.getElementById('deptModal'));
+    deptModal.show();
+  }
+
+  function showAddDoctorModal() {
+    docModal = new bootstrap.Modal(document.getElementById('docModal'));
+    docModal.show();
+  }
+
+  async function saveDepartment(e) {
+    e.preventDefault();
+    const payload = {
+      name: document.getElementById('mDeptName').value,
+      code: document.getElementById('mDeptCode').value,
+      description: document.getElementById('mDeptDesc').value,
+      iconClass: document.getElementById('mDeptIcon').value,
+      active: true
+    };
+    await fetch('/api/admin/departments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    deptModal.hide();
+    loadDepartments();
+    loadStats();
+  }
+
+  async function saveDoctor(e) {
+    e.preventDefault();
+    const payload = {
+      doctorName: document.getElementById('mDocName').value,
+      email: document.getElementById('mDocEmail').value,
+      departmentId: document.getElementById('mDocDept').value,
+      specialization: document.getElementById('mDocSpec').value,
+      roomNumber: document.getElementById('mDocRoom').value,
+      consultationFee: document.getElementById('mDocFee').value,
+      maxDailyTokens: document.getElementById('mDocMax').value,
+      active: true
+    };
+    await fetch('/api/admin/doctors', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    docModal.hide();
+    loadDoctors();
+    loadStats();
+  }
+
+  checkAdmin();
+  loadStats();
+  loadDepartments();
+  loadDoctors();
+  loadTokens();
+  loadUsers();
+</script>
+</body>
+</html>

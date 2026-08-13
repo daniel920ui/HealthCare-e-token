@@ -1,0 +1,38 @@
+# Compiled output
+target/
+*.class
+
+# Maven
+.mvn/
+mvnw
+mvnw.cmd
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Package files
+*.jar
+*.war
+*.zip
+
+# H2 database files
+*.mv.db
+*.trace.db
+
+# Env
+.env
+
+# Antigravity / Gemini
+.gemini/
+vercel.json

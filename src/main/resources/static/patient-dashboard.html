@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Patient Dashboard | HealthCare E-Token</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="/css/styles.css" rel="stylesheet" />
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="/">
+      <i class="fa-solid fa-hospital-user text-info fs-3"></i>
+      <span class="brand-font">HealthCare E-Token</span>
+    </a>
+    <div class="d-flex align-items-center gap-3">
+      <span class="text-white-50 small" id="userGreeting"><i class="fa-solid fa-circle-user me-1"></i> Patient</span>
+      <a class="btn btn-outline-light btn-sm" href="/logout"><i class="fa-solid fa-power-off me-1"></i> Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-4">
+  <div class="row g-4">
+    <!-- Active Token Banner / Ticket -->
+    <div class="col-lg-5">
+      <div id="activeTicketSec">
+        <div class="ticket-card text-center p-4">
+          <span class="pulse-badge mb-3"><span class="pulse-dot"></span> Live Queue Ticket</span>
+          <h6 class="text-white-50 small text-uppercase fw-bold">Active Token Number</h6>
+          <div class="ticket-number my-2" id="ticketNo">--</div>
+          <h5 class="fw-bold mb-1" id="ticketDoc">Select Doctor</h5>
+          <p class="text-white-50 small mb-3" id="ticketDept">Department</p>
+          <div class="row g-2 bg-dark bg-opacity-50 rounded-3 p-2 mb-3 text-start small border border-secondary">
+            <div class="col-6"><span class="text-white-50">Room:</span> <b class="text-white" id="ticketRoom">--</b></div>
+            <div class="col-6"><span class="text-white-50">Status:</span> <span class="badge badge-BOOKED" id="ticketStatus">BOOKED</span></div>
+            <div class="col-6"><span class="text-white-50">Patients Ahead:</span> <b class="text-info" id="ticketAhead">0</b></div>
+            <div class="col-6"><span class="text-white-50">Est. Wait:</span> <b class="text-warning" id="ticketWait">0 mins</b></div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <a class="btn btn-info btn-sm w-100 fw-bold" id="pdfBtn" href="#" target="_blank" style="display:none;">
+              <i class="fa-solid fa-file-pdf me-1"></i> Download PDF Pass
+            </a>
+            <button class="btn btn-outline-danger btn-sm w-100" id="cancelBtn" onclick="cancelActiveToken()" style="display:none;">
+              Cancel Token
+            </button>
+          </div>
+
+          <div class="mt-3 text-center" id="qrContainer" style="display:none;">
+            <img id="qrImg" src="" alt="Token QR Code" class="img-fluid rounded border p-1 bg-white" style="max-width:140px;" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Booking Card -->
+      <div class="card border-0 shadow-sm rounded-4 p-4 mt-4">
+        <h5 class="fw-bold brand-font text-dark mb-3"><i class="fa-solid fa-plus-circle text-primary me-2"></i> Book New E-Token</h5>
+        <form id="bookForm" onsubmit="handleBook(event)">
+          <div class="mb-3">
+            <label class="form-label small fw-medium">Department</label>
+            <select class="form-select" id="deptSelect" onchange="onDeptChange()" required>
+              <option value="">Select Department</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-medium">Doctor</label>
+            <select class="form-select" id="doctorSelect" required>
+              <option value="">Select Doctor</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-medium">Date</label>
+            <input class="form-control" type="date" id="appDate" required />
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-medium">Symptom / Notes (Optional)</label>
+            <textarea class="form-control" id="notes" rows="2" placeholder="e.g. Regular checkup, fever"></textarea>
+          </div>
+          <button class="btn btn-primary-gradient w-100 py-2" type="submit" id="bookBtn">
+            <i class="fa-solid fa-check-circle me-1"></i> Confirm Booking
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- History Table -->
+    <div class="col-lg-7">
+      <div class="card border-0 shadow-sm rounded-4 p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold brand-font text-dark mb-0"><i class="fa-solid fa-clock-rotate-left me-2 text-info"></i> My E-Token History</h5>
+          <button class="btn btn-sm btn-outline-secondary" onclick="loadMyTokens()"><i class="fa-solid fa-arrows-rotate"></i> Refresh</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead class="table-light small">
+              <tr>
+                <th>Token</th>
+                <th>Doctor</th>
+                <th>Department</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="tokenTableBody">
+              <tr><td colspan="6" class="text-center py-4 text-muted">Loading tokens...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  let activeTokenId = null;
+  document.getElementById('appDate').value = new Date().toISOString().split('T')[0];
+
+  async function checkUser() {
+    try {
+      const res = await fetch('/api/patient/me');
+      if (!res.ok) { window.location.href = '/login'; return; }
+      const user = await res.json();
+      document.getElementById('userGreeting').innerHTML = `<i class="fa-solid fa-user me-1 text-info"></i> ${user.fullName}`;
+    } catch (e) { window.location.href = '/login'; }
+  }
+
+  async function loadDeptsAndDoctors() {
+    const deptRes = await fetch('/api/public/departments');
+    const depts = await deptRes.json();
+    const deptSelect = document.getElementById('deptSelect');
+    deptSelect.innerHTML = '<option value="">Select Department</option>' +
+      depts.map(d => `<option value="${d.id}">${d.name} (${d.code})</option>`).join('');
+
+    // Preselect from URL if provided
+    const params = new URLSearchParams(window.location.search);
+    if (params.has('dept')) {
+      deptSelect.value = params.get('dept');
+      onDeptChange(params.get('doc'));
+    } else {
+      onDeptChange();
+    }
+  }
+
+  async function onDeptChange(preselectDocId = null) {
+    const deptId = document.getElementById('deptSelect').value;
+    const url = deptId ? `/api/public/doctors?departmentId=${deptId}` : '/api/public/doctors';
+    const res = await fetch(url);
+    const docs = await res.json();
+    const docSelect = document.getElementById('doctorSelect');
+    docSelect.innerHTML = '<option value="">Select Doctor</option>' +
+      docs.map(d => `<option value="${d.id}">${d.doctorName} (Room ${d.roomNumber}) - $${d.consultationFee}</option>`).join('');
+    if (preselectDocId) docSelect.value = preselectDocId;
+  }
+
+  async function handleBook(e) {
+    e.preventDefault();
+    const btn = document.getElementById('bookBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Booking...';
+
+    const payload = {
+      doctorId: document.getElementById('doctorSelect').value,
+      appointmentDate: document.getElementById('appDate').value,
+      notes: document.getElementById('notes').value
+    };
+
+    try {
+      const res = await fetch('/api/patient/tokens/book', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        document.getElementById('notes').value = '';
+        loadMyTokens();
+      } else {
+        const text = await res.text();
+        alert('Booking failed: ' + text);
+      }
+    } catch (e) { alert('Error booking token.'); }
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa-solid fa-check-circle me-1"></i> Confirm Booking';
+  }
+
+  async function loadMyTokens() {
+    try {
+      const res = await fetch('/api/patient/tokens/my');
+      const tokens = await res.json();
+      const tbody = document.getElementById('tokenTableBody');
+
+      if (!tokens || tokens.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">No tokens found. Book your first E-Token above!</td></tr>';
+        resetActiveTicket();
+        return;
+      }
+
+      // Display active token ticket if any is BOOKED or CALLED
+      const active = tokens.find(t => t.status === 'BOOKED' || t.status === 'CALLED');
+      if (active) {
+        displayActiveTicket(active);
+      } else {
+        displayActiveTicket(tokens[0]); // show most recent
+      }
+
+      tbody.innerHTML = tokens.map(t => `
+        <tr>
+          <td><b class="text-primary">${t.tokenNumber}</b></td>
+          <td>${t.doctorName}</td>
+          <td>${t.departmentName}</td>
+          <td>${t.appointmentDate}</td>
+          <td><span class="badge badge-${t.status}">${t.status}</span></td>
+          <td>
+            <a class="btn btn-sm btn-outline-primary py-0" href="/api/patient/tokens/${t.id}/pdf" target="_blank"><i class="fa-solid fa-file-pdf"></i> PDF</a>
+          </td>
+        </tr>
+      `).join('');
+    } catch (e) { console.error(e); }
+  }
+
+  function displayActiveTicket(t) {
+    activeTokenId = t.id;
+    document.getElementById('ticketNo').textContent = t.tokenNumber;
+    document.getElementById('ticketDoc').textContent = t.doctorName;
+    document.getElementById('ticketDept').textContent = t.departmentName;
+    document.getElementById('ticketRoom').textContent = t.roomNumber;
+    document.getElementById('ticketStatus').textContent = t.status;
+    document.getElementById('ticketStatus').className = `badge badge-${t.status}`;
+    document.getElementById('ticketAhead').textContent = t.patientsAhead;
+    document.getElementById('ticketWait').textContent = `${t.estimatedWaitMinutes} mins`;
+
+    const pdfBtn = document.getElementById('pdfBtn');
+    pdfBtn.href = `/api/patient/tokens/${t.id}/pdf`;
+    pdfBtn.style.display = 'inline-block';
+
+    const cancelBtn = document.getElementById('cancelBtn');
+    cancelBtn.style.display = (t.status === 'BOOKED') ? 'inline-block' : 'none';
+
+    document.getElementById('qrContainer').style.display = 'block';
+    document.getElementById('qrImg').src = `/api/patient/tokens/${t.id}/qr`;
+  }
+
+  function resetActiveTicket() {
+    document.getElementById('ticketNo').textContent = '--';
+    document.getElementById('ticketDoc').textContent = 'No Active Token';
+    document.getElementById('ticketDept').textContent = 'Book a token below';
+    document.getElementById('ticketRoom').textContent = '--';
+    document.getElementById('pdfBtn').style.display = 'none';
+    document.getElementById('cancelBtn').style.display = 'none';
+    document.getElementById('qrContainer').style.display = 'none';
+  }
+
+  async function cancelActiveToken() {
+    if (!activeTokenId || !confirm('Are you sure you want to cancel this token?')) return;
+    await fetch(`/api/patient/tokens/${activeTokenId}/cancel`, { method: 'POST' });
+    loadMyTokens();
+  }
+
+  checkUser();
+  loadDeptsAndDoctors();
+  loadMyTokens();
+</script>
+</body>
+</html>

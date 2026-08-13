@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Healthcare E-Token System | Smart OPD Queue & Appointments</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="/css/styles.css" rel="stylesheet" />
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark fixed-top navbar-custom">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+      <i class="fa-solid fa-hospital-user text-info fs-3"></i>
+      <span>HealthCare E-Token</span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav" aria-controls="nav" aria-expanded="false">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div id="nav" class="collapse navbar-collapse">
+      <ul class="navbar-nav me-auto ms-lg-4 fw-medium">
+        <li class="nav-item"><a class="nav-link text-white" href="#departments">Departments</a></li>
+        <li class="nav-item"><a class="nav-link text-white-50" href="#doctors">Doctors</a></li>
+        <li class="nav-item"><a class="nav-link text-white-50" href="#live-queue-sec">Live OPD Queue</a></li>
+        <li class="nav-item"><a class="nav-link text-info fw-semibold" href="/live-queue" target="_blank"><i class="fa-solid fa-tv me-1"></i> TV Queue Screen</a></li>
+      </ul>
+      <div class="d-flex gap-2 align-items-center" id="authNavButtons">
+        <a class="btn btn-outline-light btn-sm px-3" href="/login"><i class="fa-solid fa-right-to-bracket me-1"></i> Login</a>
+        <a class="btn btn-primary-gradient btn-sm px-3" href="/register"><i class="fa-solid fa-user-plus me-1"></i> Register</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <span class="pulse-badge mb-3"><span class="pulse-dot"></span> Next-Gen Smart OPD Queue</span>
+        <h1 class="display-4 fw-extrabold mb-3">Skip Hospital Lines. Get Your Digital E-Token.</h1>
+        <p class="lead text-white-50 mb-4">
+          Book OPD consultations online, track real-time room queues with estimated wait times, and get instant QR code & downloadable PDF passes.
+        </p>
+        <div class="d-flex gap-3 flex-wrap">
+          <a class="btn btn-success-gradient btn-lg px-4 py-3 shadow" href="/patient-dashboard"><i class="fa-solid fa-ticket me-2"></i> Book Token Now</a>
+          <a class="btn btn-outline-light btn-lg px-4 py-3" href="/live-queue" target="_blank"><i class="fa-solid fa-desktop me-2"></i> Open TV Queue Screen</a>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="dark-glass-card p-4 shadow-lg border-0">
+          <h5 class="brand-font mb-3 text-info"><i class="fa-solid fa-bolt me-2"></i> Quick Demo Access</h5>
+          <p class="text-white-50 small mb-3">Select a role below to explore instant dashboard access with pre-seeded demo accounts:</p>
+          <div class="d-grid gap-2 mb-3">
+            <button class="btn btn-outline-info text-start d-flex justify-content-between align-items-center py-2" onclick="quickLogin('patient@hospital.com', 'patient12345', '/patient-dashboard')">
+              <span><i class="fa-solid fa-user-injured me-2"></i> Patient Portal</span>
+              <small class="badge bg-info text-dark">patient@hospital.com</small>
+            </button>
+            <button class="btn btn-outline-success text-start d-flex justify-content-between align-items-center py-2" onclick="quickLogin('dr.smith@hospital.com', 'doctor12345', '/doctor-dashboard')">
+              <span><i class="fa-solid fa-user-doctor me-2"></i> Doctor Room Control</span>
+              <small class="badge bg-success text-white">dr.smith@hospital.com</small>
+            </button>
+            <button class="btn btn-outline-warning text-start d-flex justify-content-between align-items-center py-2" onclick="quickLogin('admin@hospital.com', 'admin12345', '/admin-dashboard')">
+              <span><i class="fa-solid fa-user-gear me-2"></i> Admin Management</span>
+              <small class="badge bg-warning text-dark">admin@hospital.com</small>
+            </button>
+          </div>
+          <div class="small text-white-50 text-center" id="demoStatus"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Live Queue Section -->
+  <section id="live-queue-sec" class="py-5 bg-white border-bottom">
+    <div class="container">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
+        <div>
+          <h2 class="fw-bold brand-font text-dark mb-1">Live OPD Queue Display</h2>
+          <p class="text-muted mb-0">Real-time status of current tokens being called across OPD rooms</p>
+        </div>
+        <a class="btn btn-sm btn-outline-primary mt-2 mt-md-0" href="/live-queue" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square me-1"></i> Fullscreen TV Display</a>
+      </div>
+      <div class="row g-4" id="liveQueueGrid">
+        <div class="col-12 text-center py-4"><div class="spinner-border text-primary"></div><p class="mt-2 text-muted">Loading live queue status...</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Departments Section -->
+  <section id="departments" class="py-5 bg-light">
+    <div class="container">
+      <div class="text-center mb-5">
+        <h2 class="fw-bold brand-font text-dark">Hospital Departments</h2>
+        <p class="text-muted">Choose your department to view available specialist doctors</p>
+      </div>
+      <div class="row g-4" id="deptGrid">
+        <div class="col-12 text-center py-4"><div class="spinner-border text-primary"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Doctors Section -->
+  <section id="doctors" class="py-5 bg-white">
+    <div class="container">
+      <div class="text-center mb-5">
+        <h2 class="fw-bold brand-font text-dark">Our Specialist Doctors</h2>
+        <p class="text-muted">Experienced medical professionals ready to provide care</p>
+      </div>
+      <div class="row g-4" id="doctorGrid">
+        <div class="col-12 text-center py-4"><div class="spinner-border text-primary"></div></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="py-4 bg-dark text-white-50">
+  <div class="container d-flex flex-column flex-md-row align-items-center justify-content-between gap-3">
+    <div class="d-flex align-items-center gap-2 text-white">
+      <i class="fa-solid fa-hospital-user text-info fs-4"></i>
+      <span class="fw-bold brand-font">HealthCare E-Token System</span>
+    </div>
+    <div class="small">© <span id="year"></span> HealthCare E-Token System. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  async function quickLogin(username, password, redirectUrl) {
+    const status = document.getElementById('demoStatus');
+    status.innerHTML = '<div class="spinner-border spinner-border-sm text-info me-2"></div> Logging in...';
+    try {
+      const formData = new URLSearchParams();
+      formData.append('username', username);
+      formData.append('password', password);
+
+      const res = await fetch('/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: formData
+      });
+
+      if (res.redirected || res.ok) {
+        status.innerHTML = '<span class="text-success"><i class="fa-solid fa-circle-check me-1"></i> Success! Redirecting...</span>';
+        setTimeout(() => window.location.href = redirectUrl, 400);
+      } else {
+        status.innerHTML = '<span class="text-danger">Login failed.</span>';
+      }
+    } catch (e) {
+      status.innerHTML = '<span class="text-danger">Error logging in.</span>';
+    }
+  }
+
+  async function loadDepartments() {
+    try {
+      const res = await fetch('/api/public/departments');
+      const depts = await res.json();
+      const grid = document.getElementById('deptGrid');
+      grid.innerHTML = depts.map(d => `
+        <div class="col-md-6 col-lg-3">
+          <div class="dept-card p-4 h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="icon-box mb-3"><i class="fa-solid ${d.iconClass || 'fa-user-md'}"></i></div>
+              <h5 class="fw-bold brand-font text-dark mb-2">${d.name}</h5>
+              <p class="text-muted small">${d.description || 'Specialized outpatient department'}</p>
+            </div>
+            <a href="/patient-dashboard?dept=${d.id}" class="btn btn-sm btn-outline-primary mt-3 w-100">Book Token</a>
+          </div>
+        </div>
+      `).join('');
+    } catch (e) { console.error(e); }
+  }
+
+  async function loadDoctors() {
+    try {
+      const res = await fetch('/api/public/doctors');
+      const docs = await res.json();
+      const grid = document.getElementById('doctorGrid');
+      grid.innerHTML = docs.map(d => `
+        <div class="col-md-4">
+          <div class="card border-0 shadow-sm rounded-4 h-100">
+            <div class="card-body p-4">
+              <div class="d-flex align-items-center gap-3 mb-3">
+                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold fs-4" style="width:52px; height:52px;">
+                  ${d.doctorName ? d.doctorName.charAt(0) : 'D'}
+                </div>
+                <div>
+                  <h5 class="fw-bold mb-0">${d.doctorName}</h5>
+                  <span class="badge bg-primary-subtle text-primary">${d.departmentName || 'OPD'}</span>
+                </div>
+              </div>
+              <p class="text-muted small mb-2"><i class="fa-solid fa-stethoscope me-2 text-info"></i> ${d.specialization}</p>
+              <p class="text-muted small mb-2"><i class="fa-solid fa-door-open me-2 text-warning"></i> Room: <b>${d.roomNumber}</b></p>
+              <p class="text-muted small mb-3"><i class="fa-solid fa-clock me-2 text-success"></i> ${d.availableSchedule}</p>
+              <a href="/patient-dashboard?doc=${d.id}" class="btn btn-primary-gradient w-100">Book Token</a>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    } catch (e) { console.error(e); }
+  }
+
+  async function loadLiveQueue() {
+    try {
+      const res = await fetch('/api/public/queue/live');
+      const data = await res.json();
+      const grid = document.getElementById('liveQueueGrid');
+      if (!data.doctorQueues || data.doctorQueues.length === 0) {
+        grid.innerHTML = '<div class="col-12 text-center text-muted">No active doctor queues today.</div>';
+        return;
+      }
+      grid.innerHTML = data.doctorQueues.map(q => `
+        <div class="col-md-6 col-lg-4">
+          <div class="card border-0 shadow-sm rounded-4 p-3 bg-light">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge bg-dark">Room ${q.roomNumber}</span>
+              <span class="small text-muted fw-medium">${q.departmentName}</span>
+            </div>
+            <h6 class="fw-bold text-dark mb-3">${q.doctorName}</h6>
+            <div class="bg-white p-3 rounded-3 text-center border mb-2">
+              <span class="small text-uppercase text-muted fw-bold">Now Calling</span>
+              <div class="ticket-number text-primary fs-2 my-1">${q.currentTokenNumber !== 'NONE' ? q.currentTokenNumber : '--'}</div>
+            </div>
+            <div class="d-flex justify-content-between small text-muted px-1">
+              <span>Booked Today: <b>${q.totalBookedToday}</b></span>
+              <span>Completed: <b>${q.totalCompletedToday}</b></span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    } catch (e) { console.error(e); }
+  }
+
+  loadDepartments();
+  loadDoctors();
+  loadLiveQueue();
+  setInterval(loadLiveQueue, 5000);
+</script>
+</body>
+</html>
